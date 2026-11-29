@@ -15,7 +15,9 @@ const PHASE_COUNT := 2
 # 見た目だけの手掛かりで、当たり判定や難易度には影響しない。
 const DANGER_LOOKAHEAD := 200.0
 # 警告中のラベルは点滅させて視界の端でも気づきやすくする（見た目のみ）。
+# 壁が近づくほど点滅を速め、緊急度を伝える。
 const DANGER_PULSE_SPEED := 9.0
+const DANGER_PULSE_SPEED_MAX := 18.0
 const DANGER_PULSE_MIN_ALPHA := 0.5
 
 const BASE_SPEED := 200.0
@@ -137,6 +139,7 @@ func _despawn(barrier: Node) -> void:
 func _check_collision() -> void:
 	var body := get_body_rect()
 	var danger_near := false
+	var nearest_gap: float = DANGER_LOOKAHEAD
 	for barrier in _live_barriers():
 		if barrier.phase != player_phase:
 			continue
@@ -147,11 +150,12 @@ func _check_collision() -> void:
 		var gap: float = barrier.position.x - body.end.x
 		if gap >= 0.0 and gap <= DANGER_LOOKAHEAD:
 			danger_near = true
-	_set_danger_cue(danger_near)
+			nearest_gap = minf(nearest_gap, gap)
+	_set_danger_cue(danger_near, nearest_gap)
 
 # 同フェーズの壁が迫っているときだけ「反転!」を表示する。判定は _check_collision の
 # 1パスに相乗りさせ、毎フレームの走査を増やさない。
-func _set_danger_cue(active: bool) -> void:
+func _set_danger_cue(active: bool, gap: float = DANGER_LOOKAHEAD) -> void:
 	if danger_label == null:
 		return
 	if danger_label.visible != active:
@@ -161,7 +165,10 @@ func _set_danger_cue(active: bool) -> void:
 		danger_label.text = "反転! %sへ" % PALETTE.NAMES[safe_phase]
 		danger_label.modulate = PALETTE.COLORS[safe_phase]
 		# _elapsed から透明度を決めるので、タイマーや Tween を増やさず決定論的なまま。
-		var pulse := 0.5 + 0.5 * sin(_elapsed * DANGER_PULSE_SPEED)
+		# 壁が近いほど点滅を速くし、切迫度が視覚的に伝わるようにする。
+		var urgency: float = clampf(1.0 - gap / DANGER_LOOKAHEAD, 0.0, 1.0)
+		var pulse_speed: float = lerpf(DANGER_PULSE_SPEED, DANGER_PULSE_SPEED_MAX, urgency)
+		var pulse := 0.5 + 0.5 * sin(_elapsed * pulse_speed)
 		danger_label.modulate.a = lerpf(DANGER_PULSE_MIN_ALPHA, 1.0, pulse)
 	else:
 		danger_label.modulate.a = 1.0
