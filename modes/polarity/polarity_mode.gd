@@ -32,6 +32,10 @@ const INITIAL_SPAWN_COOLDOWN := 0.8
 const FLIP_PULSE := Vector2(1.35, 1.35)
 const FLIP_RECOVER_SEC := 0.16
 
+# 自機の内側コアはフェーズごとに 45 度回す。色だけでなく形でも現在フェーズが
+# 分かるので、色の見分けがつきにくい環境でも状態を読み取れる（見た目のみ）。
+const PHASE_CORE_ROTATIONS := [0.0, PI / 4.0]
+
 const FEEDBACK_MAP := {
 	"act": {"particles": "FlipParticles", "se": "FlipSE"},
 	"fail": {"particles": "CrashParticles", "se": "GameOverSE"},
@@ -48,6 +52,7 @@ var _failed: bool = false
 var _flip_tween: Tween
 
 @onready var player: Polygon2D = $Player
+@onready var player_core: Polygon2D = $PlayerCore
 @onready var flip_particles: CPUParticles2D = $FlipParticles
 @onready var flip_se: AudioStreamPlayer = $FlipSE
 @onready var phase_label: Label = $PhaseLabel
@@ -176,6 +181,8 @@ func _set_danger_cue(active: bool, gap: float = DANGER_LOOKAHEAD) -> void:
 func _sync_player() -> void:
 	if player != null:
 		player.color = PALETTE.COLORS[player_phase]
+	if player_core != null:
+		player_core.rotation = PHASE_CORE_ROTATIONS[player_phase]
 
 func _update_phase_feedback() -> void:
 	if flip_particles != null:
