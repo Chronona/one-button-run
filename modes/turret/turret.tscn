@@ -1,0 +1,182 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://modes/turret/turret_mode.gd" id="1_1"]
+[ext_resource type="Texture2D" path="res://assets/particles/dot.png" id="1_2"]
+[ext_resource type="AudioStreamWAV" path="res://assets/se/jump.wav" id="1_3"]
+[ext_resource type="AudioStreamWAV" path="res://assets/se/land.wav" id="1_4"]
+[ext_resource type="AudioStreamWAV" path="res://assets/se/gameover.wav" id="1_5"]
+[ext_resource type="AudioStreamWAV" path="res://assets/se/highscore.wav" id="1_6"]
+
+[node name="TurretMode" type="Node2D"]
+script = ExtResource("1_1")
+
+[node name="Background" type="ColorRect" parent="."]
+offset_right = 1152.0
+offset_bottom = 648.0
+color = Color(0.022, 0.03, 0.075, 1)
+
+[node name="Field" type="Polygon2D" parent="."]
+position = Vector2(576, 324)
+polygon = PackedVector2Array(0, -348, 246, -246, 348, 0, 246, 246, 0, 348, -246, 246, -348, 0, -246, -246)
+color = Color(0.04, 0.07, 0.145, 1)
+
+[node name="FieldInner" type="Polygon2D" parent="."]
+position = Vector2(576, 324)
+polygon = PackedVector2Array(0, -196, 139, -139, 196, 0, 139, 139, 0, 196, -139, 139, -196, 0, -139, -139)
+color = Color(0.055, 0.09, 0.18, 1)
+
+[node name="Star1" type="Polygon2D" parent="."]
+position = Vector2(118, 94)
+polygon = PackedVector2Array(5, 0, 0, 5, -5, 0, 0, -5)
+color = Color(0.5, 0.72, 1, 0.75)
+
+[node name="Star2" type="Polygon2D" parent="."]
+position = Vector2(284, 58)
+polygon = PackedVector2Array(3, 0, 0, 3, -3, 0, 0, -3)
+color = Color(0.72, 0.86, 1, 0.6)
+
+[node name="Star3" type="Polygon2D" parent="."]
+position = Vector2(892, 74)
+polygon = PackedVector2Array(4, 0, 0, 4, -4, 0, 0, -4)
+color = Color(1, 0.82, 0.55, 0.7)
+
+[node name="Star4" type="Polygon2D" parent="."]
+position = Vector2(1038, 132)
+polygon = PackedVector2Array(5, 0, 0, 5, -5, 0, 0, -5)
+color = Color(0.7, 0.6, 1, 0.65)
+
+[node name="Star5" type="Polygon2D" parent="."]
+position = Vector2(156, 548)
+polygon = PackedVector2Array(3, 0, 0, 3, -3, 0, 0, -3)
+color = Color(0.55, 0.9, 1, 0.55)
+
+[node name="Star6" type="Polygon2D" parent="."]
+position = Vector2(974, 520)
+polygon = PackedVector2Array(4, 0, 0, 4, -4, 0, 0, -4)
+color = Color(1, 0.6, 0.75, 0.6)
+
+[node name="CoreGlow" type="Polygon2D" parent="."]
+position = Vector2(576, 324)
+polygon = PackedVector2Array(0, -74, 37, -64, 64, -37, 74, 0, 64, 37, 37, 64, 0, 74, -37, 64, -64, 37, -74, 0, -64, -37, -37, -64)
+color = Color(0.2, 0.5, 0.75, 0.18)
+
+[node name="SectorGuides" type="Node2D" parent="."]
+
+[node name="ArenaRing" type="Line2D" parent="."]
+width = 3.0
+default_color = Color(0.28, 0.5, 0.85, 0.5)
+
+[node name="Tracer" type="Line2D" parent="."]
+visible = false
+width = 4.0
+default_color = Color(1, 0.9, 0.55, 1)
+
+[node name="TurretCore" type="Polygon2D" parent="."]
+position = Vector2(576, 324)
+polygon = PackedVector2Array(0, -46, 23, -40, 40, -23, 46, 0, 40, 23, 23, 40, 0, 46, -23, 40, -40, 23, -46, 0, -40, -23, -23, -40)
+color = Color(0.25, 0.92, 1, 1)
+
+[node name="Turret" type="Polygon2D" parent="."]
+position = Vector2(576, 324)
+polygon = PackedVector2Array(10, -10, 52, -6, 60, 0, 52, 6, 10, 10, -8, 8, -8, -8)
+color = Color(1, 0.78, 0.34, 1)
+
+[node name="TitleLabel" type="Label" parent="."]
+offset_left = 20.0
+offset_top = 18.0
+offset_right = 420.0
+offset_bottom = 50.0
+theme_override_colors/font_color = Color(0.55, 0.8, 1, 1)
+theme_override_font_sizes/font_size = 24
+text = "TURRET // SECTOR DEFENSE"
+
+[node name="AimLabel" type="Label" parent="."]
+offset_left = 852.0
+offset_top = 18.0
+offset_right = 1132.0
+offset_bottom = 50.0
+theme_override_colors/font_color = Color(1, 0.82, 0.4, 1)
+theme_override_font_sizes/font_size = 24
+text = "AIM  1 / 8"
+horizontal_alignment = 2
+
+[node name="HintLabel" type="Label" parent="."]
+offset_left = 226.0
+offset_top = 596.0
+offset_right = 926.0
+offset_bottom = 624.0
+theme_override_colors/font_color = Color(0.6, 0.68, 0.84, 1)
+theme_override_font_sizes/font_size = 18
+text = "Space / Tap で照準を45°回転 / 敵がコアに届くと失敗"
+horizontal_alignment = 1
+
+[node name="RotateParticles" type="CPUParticles2D" parent="."]
+position = Vector2(576, 324)
+emitting = false
+one_shot = true
+amount = 18.0
+lifetime = 0.4
+explosiveness = 0.45
+direction = Vector2(0, -1)
+spread = 180.0
+gravity = Vector2(0, 0)
+initial_velocity_min = Vector2(-80, -80)
+initial_velocity_max = Vector2(80, 80)
+scale_amount_min = 0.35
+scale_amount_max = 0.8
+texture = ExtResource("1_2")
+color = Color(0.35, 0.9, 1, 1)
+
+[node name="HitParticles" type="CPUParticles2D" parent="."]
+position = Vector2(576, 324)
+emitting = false
+one_shot = true
+amount = 28.0
+lifetime = 0.55
+explosiveness = 0.9
+direction = Vector2(0, -1)
+spread = 180.0
+gravity = Vector2(0, 20)
+initial_velocity_min = Vector2(-120, -120)
+initial_velocity_max = Vector2(120, 120)
+scale_amount_min = 0.35
+scale_amount_max = 1.0
+texture = ExtResource("1_2")
+color = Color(1, 0.85, 0.4, 1)
+
+[node name="CrashParticles" type="CPUParticles2D" parent="."]
+position = Vector2(576, 324)
+emitting = false
+one_shot = true
+amount = 64.0
+lifetime = 0.9
+explosiveness = 1.0
+direction = Vector2(0, -1)
+spread = 180.0
+gravity = Vector2(0, 380)
+initial_velocity_min = Vector2(-170, -170)
+initial_velocity_max = Vector2(170, 170)
+scale_amount_min = 0.4
+scale_amount_max = 1.4
+texture = ExtResource("1_2")
+color = Color(1, 0.42, 0.24, 1)
+
+[node name="RotateSE" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("1_3")
+volume_db = -10.0
+pitch_scale = 1.3
+
+[node name="HitSE" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("1_4")
+volume_db = -11.0
+pitch_scale = 1.55
+
+[node name="GameOverSE" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("1_5")
+volume_db = -12.0
+pitch_scale = 0.85
+
+[node name="HighScoreSE" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("1_6")
+volume_db = -6.0
+pitch_scale = 1.1
