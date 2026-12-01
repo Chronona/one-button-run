@@ -56,6 +56,7 @@ var _flip_tween: Tween
 @onready var flip_particles: CPUParticles2D = $FlipParticles
 @onready var flip_se: AudioStreamPlayer = $FlipSE
 @onready var phase_label: Label = $PhaseLabel
+@onready var next_phase_label: Label = $NextPhaseLabel
 @onready var danger_label: Label = $DangerLabel
 
 func get_feedback_map() -> Dictionary:
@@ -211,3 +212,8 @@ func _update_label() -> void:
 	if phase_label != null:
 		phase_label.text = "PHASE: %s" % PALETTE.NAMES[player_phase]
 		phase_label.modulate = PALETTE.COLORS[player_phase]
+	# タップで切り替わる先のフェーズを常に色付きで見せ、反転先を迷わせない。
+	if next_phase_label != null:
+		var upcoming_phase: int = (player_phase + 1) % PHASE_COUNT
+		next_phase_label.text = "NEXT: %s" % PALETTE.NAMES[upcoming_phase]
+		next_phase_label.modulate = PALETTE.COLORS[upcoming_phase]
