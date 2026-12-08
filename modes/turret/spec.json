@@ -1,0 +1,36 @@
+{
+  "id": "turret",
+  "description": "タレット防衛モードの契約値。タップ = 照準を45度時計回りに回す。タレットは正面へ自動射撃し、8方向から迫る敵を迎撃する。敵がコアに届くと失敗。難易度は敵の進行速度。",
+  "act_semantics": "rotate-aim",
+  "input_isolated_scripts": [
+    "res://modes/turret/turret_mode.gd"
+  ],
+  "required_feedback_events": [
+    "act",
+    "fail",
+    "record"
+  ],
+  "dual_channel_feedback_events": [
+    "act",
+    "fail"
+  ],
+  "required_export_presets": [
+    "Web"
+  ],
+  "grace_seconds": 1.2,
+  "grace_seconds_min": 1.0,
+  "idle_death_max_seconds": 10.0,
+  "bot": "res://modes/turret/bot.gd",
+  "bot_min_survival_seconds": 180.0,
+  "bot_seeds": [
+    1,
+    7,
+    42,
+    555,
+    1337,
+    2024,
+    77777,
+    20260915
+  ],
+  "max_speed_cap": 200.0
+}
