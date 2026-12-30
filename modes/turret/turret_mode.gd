@@ -32,6 +32,10 @@ const MIN_SPAWN_INTERVAL := 0.7
 const SPAWN_SHRINK := 0.0065
 const SPAWN_RANDOM := 0.18
 
+const GUIDE_COLOR := Color(0.35, 0.5, 0.78, 0.2)
+const GUIDE_AIM_COLOR := Color(0.45, 0.85, 1.0, 0.55)
+const GUIDE_DANGER_COLOR := Color(1.0, 0.45, 0.5, 0.55)
+
 const ENEMY_COLORS := [
 	Color(1.0, 0.42, 0.52, 1.0),
 	Color(1.0, 0.62, 0.32, 1.0),
@@ -69,6 +73,7 @@ var _last_kill_pos := CENTER
 var _tracer_timer: float = 0.0
 var _tracer_sector: int = 0
 var _tracer_length: float = 220.0
+var _guide_lines: Array[Line2D] = []
 
 @onready var turret: Polygon2D = $Turret
 @onready var turret_core: Polygon2D = $TurretCore
@@ -267,6 +272,17 @@ func _sync_visuals() -> void:
 		turret_core.color = CORE_COLORS[turret_sector % CORE_COLORS.size()]
 	if aim_label != null:
 		aim_label.text = "AIM  %d / %d" % [turret_sector + 1, SECTOR_COUNT]
+	_sync_guides()
+
+func _sync_guides() -> void:
+	for i in _guide_lines.size():
+		var guide := _guide_lines[i]
+		if i == turret_sector:
+			guide.default_color = GUIDE_AIM_COLOR
+		elif has_enemy_in_sector(i):
+			guide.default_color = GUIDE_DANGER_COLOR
+		else:
+			guide.default_color = GUIDE_COLOR
 
 func _build_ring(line: Line2D, radius: float) -> void:
 	if line == null:
@@ -280,14 +296,16 @@ func _build_ring(line: Line2D, radius: float) -> void:
 func _build_guides() -> void:
 	if sector_guides == null:
 		return
+	_guide_lines.clear()
 	for i in SECTOR_COUNT:
 		var angle := SECTOR_STEP * float(i)
 		var direction := Vector2(cos(angle), sin(angle))
 		var guide := Line2D.new()
 		guide.width = 2.0
-		guide.default_color = Color(0.35, 0.5, 0.78, 0.2)
+		guide.default_color = GUIDE_COLOR
 		guide.points = PackedVector2Array([
 			CENTER + direction * (ARENA_RADIUS - 26.0),
 			CENTER + direction * ARENA_RADIUS,
 		])
 		sector_guides.add_child(guide)
+		_guide_lines.append(guide)
