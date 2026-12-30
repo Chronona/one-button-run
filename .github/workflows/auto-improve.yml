@@ -75,6 +75,8 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
           model: opencode/deepseek-v4.1-flash-free
+          # action v0.7.3 は OpenCode 2.x の CLI に対応していないため、1.x に固定する
+          opencode-version: 1.19.6
           agent: build
           prompt: |
             You are the build agent for the Godot 4 game "One Button Run" in this repository.
