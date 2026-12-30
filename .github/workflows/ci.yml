@@ -27,7 +27,7 @@ jobs:
         shell: bash
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       # エクスポート系は PR のときだけ。main への push では deploy-pages.yml が
       # 同じコミットを本番エクスポートするため、壊れていればそちらが落ちる。
@@ -93,7 +93,7 @@ jobs:
       # 対象外の PR では履歴の全取得を省く（fetch-depth: 0 は重い）。
       - name: Checkout
         if: startsWith(github.head_ref, 'opencode/')
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           fetch-depth: 0
 
@@ -139,7 +139,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Set up Python
         uses: actions/setup-python@v5
