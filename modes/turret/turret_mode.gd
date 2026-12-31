@@ -35,6 +35,8 @@ const SPAWN_RANDOM := 0.18
 const GUIDE_COLOR := Color(0.35, 0.5, 0.78, 0.2)
 const GUIDE_AIM_COLOR := Color(0.45, 0.85, 1.0, 0.55)
 const GUIDE_DANGER_COLOR := Color(1.0, 0.45, 0.5, 0.55)
+const AIM_COLOR := Color(1.0, 0.82, 0.4, 1.0)
+const AIM_READY_COLOR := Color(1.0, 0.45, 0.5, 1.0)
 
 const ENEMY_COLORS := [
 	Color(1.0, 0.42, 0.52, 1.0),
@@ -74,6 +76,7 @@ var _tracer_timer: float = 0.0
 var _tracer_sector: int = 0
 var _tracer_length: float = 220.0
 var _guide_lines: Array[Line2D] = []
+var _aim_locked: bool = false
 
 @onready var turret: Polygon2D = $Turret
 @onready var turret_core: Polygon2D = $TurretCore
@@ -165,6 +168,9 @@ func mode_tick(delta: float, act_pressed: bool, _act_released: bool) -> void:
 func _current_spawn_interval() -> float:
 	return maxf(MIN_SPAWN_INTERVAL, BASE_SPAWN_INTERVAL - _elapsed * SPAWN_SHRINK)
 
+func _direction(angle: float) -> Vector2:
+	return Vector2(cos(angle), sin(angle))
+
 func _spawn_enemy() -> void:
 	# いま狙っている方向の真ん前には出さない。放置しても自動射撃で
 	# 消え続けてしまうと「無操作で必ず死ぬ」契約が崩れるため。
@@ -180,7 +186,7 @@ func _spawn_enemy() -> void:
 		Vector2(-ENEMY_RADIUS * 0.72, 0),
 	])
 	node.color = ENEMY_COLORS[sector % ENEMY_COLORS.size()]
-	node.position = CENTER + Vector2(cos(angle), sin(angle)) * SPAWN_RADIUS
+	node.position = CENTER + _direction(angle) * SPAWN_RADIUS
 	node.rotation = angle
 	add_child(node)
 
@@ -203,7 +209,7 @@ func _advance_enemies(delta: float) -> void:
 		var node: Polygon2D = enemy["node"]
 		if is_instance_valid(node):
 			var angle := float(enemy["angle"])
-			node.position = CENTER + Vector2(cos(angle), sin(angle)) * radius
+			node.position = CENTER + _direction(angle) * radius
 			var approach := clampf((SPAWN_RADIUS - radius) / SPAWN_RADIUS, 0.0, 0.35)
 			node.scale = Vector2.ONE * (1.0 + approach)
 
@@ -230,7 +236,7 @@ func _fire() -> void:
 		var hit: Dictionary = _enemies[best_index]
 		_enemies.remove_at(best_index)
 		var angle := float(hit["angle"])
-		_last_kill_pos = CENTER + Vector2(cos(angle), sin(angle)) * best_radius
+		_last_kill_pos = CENTER + _direction(angle) * best_radius
 		var node: Polygon2D = hit["node"]
 		if is_instance_valid(node):
 			node.queue_free()
@@ -261,7 +267,7 @@ func _sync_tracer() -> void:
 	tracer.visible = true
 	tracer.points = PackedVector2Array([
 		CENTER,
-		CENTER + Vector2(cos(angle), sin(angle)) * _tracer_length,
+		CENTER + _direction(angle) * _tracer_length,
 	])
 	tracer.modulate.a = _tracer_timer / TRACER_FADE
 
@@ -271,7 +277,11 @@ func _sync_visuals() -> void:
 	if turret_core != null:
 		turret_core.color = CORE_COLORS[turret_sector % CORE_COLORS.size()]
 	if aim_label != null:
-		aim_label.text = "AIM  %d / %d" % [turret_sector + 1, SECTOR_COUNT]
+		var locked := has_enemy_in_sector(turret_sector)
+		if locked != _aim_locked:
+			_aim_locked = locked
+			aim_label.add_theme_color_override("font_color", AIM_READY_COLOR if locked else AIM_COLOR)
+		aim_label.text = "AIM  %d / %d%s" % [turret_sector + 1, SECTOR_COUNT, "  LOCK" if locked else ""]
 	_sync_guides()
 
 func _sync_guides() -> void:
@@ -290,7 +300,7 @@ func _build_ring(line: Line2D, radius: float) -> void:
 	var points := PackedVector2Array()
 	for i in 73:
 		var angle := TAU * float(i) / 72.0
-		points.append(CENTER + Vector2(cos(angle), sin(angle)) * radius)
+		points.append(CENTER + _direction(angle) * radius)
 	line.points = points
 
 func _build_guides() -> void:
@@ -299,7 +309,7 @@ func _build_guides() -> void:
 	_guide_lines.clear()
 	for i in SECTOR_COUNT:
 		var angle := SECTOR_STEP * float(i)
-		var direction := Vector2(cos(angle), sin(angle))
+		var direction := _direction(angle)
 		var guide := Line2D.new()
 		guide.width = 2.0
 		guide.default_color = GUIDE_COLOR
