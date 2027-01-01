@@ -37,6 +37,9 @@ const GUIDE_AIM_COLOR := Color(0.45, 0.85, 1.0, 0.55)
 const GUIDE_DANGER_COLOR := Color(1.0, 0.45, 0.5, 0.55)
 const AIM_COLOR := Color(1.0, 0.82, 0.4, 1.0)
 const AIM_READY_COLOR := Color(1.0, 0.45, 0.5, 1.0)
+const CORE_GLOW_BASE_COLOR := Color(0.2, 0.5, 0.75, 0.18)
+const CORE_GLOW_DANGER_COLOR := Color(1.0, 0.42, 0.52, 1.0)
+const CORE_GLOW_PULSE_SPEED := 9.0
 
 const ENEMY_COLORS := [
 	Color(1.0, 0.42, 0.52, 1.0),
@@ -81,6 +84,7 @@ var _aim_locked: bool = false
 @onready var turret: Polygon2D = $Turret
 @onready var turret_core: Polygon2D = $TurretCore
 @onready var arena_ring: Line2D = $ArenaRing
+@onready var core_glow: Polygon2D = $CoreGlow
 @onready var sector_guides: Node2D = $SectorGuides
 @onready var tracer: Line2D = $Tracer
 @onready var aim_label: Label = $AimLabel
@@ -282,7 +286,24 @@ func _sync_visuals() -> void:
 			_aim_locked = locked
 			aim_label.add_theme_color_override("font_color", AIM_READY_COLOR if locked else AIM_COLOR)
 		aim_label.text = "AIM  %d / %d%s" % [turret_sector + 1, SECTOR_COUNT, "  LOCK" if locked else ""]
+	_sync_core_glow()
 	_sync_guides()
+
+# 最も近い敵がコアへ近づくほど、コアの光を赤く脈打たせる。
+# 当たり判定や難易度には影響しない、視覚だけの警告。
+func _sync_core_glow() -> void:
+	if core_glow == null:
+		return
+	var danger := 0.0
+	var threat := nearest_threat()
+	if not threat.is_empty():
+		var radius := float(threat["radius"])
+		danger = clampf((SPAWN_RADIUS - radius) / (SPAWN_RADIUS - FAIL_RADIUS), 0.0, 1.0)
+		danger *= danger
+	var pulse: float = 0.5 + 0.5 * sin(_elapsed * CORE_GLOW_PULSE_SPEED)
+	var glow_color := CORE_GLOW_BASE_COLOR.lerp(CORE_GLOW_DANGER_COLOR, danger)
+	glow_color.a = CORE_GLOW_BASE_COLOR.a + (0.28 + 0.16 * pulse) * danger
+	core_glow.color = glow_color
 
 func _sync_guides() -> void:
 	for i in _guide_lines.size():
