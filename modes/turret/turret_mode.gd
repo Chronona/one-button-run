@@ -241,9 +241,7 @@ func _fire() -> void:
 		_enemies.remove_at(best_index)
 		var angle := float(hit["angle"])
 		_last_kill_pos = CENTER + _direction(angle) * best_radius
-		var node: Polygon2D = hit["node"]
-		if is_instance_valid(node):
-			node.queue_free()
+		_free_enemy_node(hit)
 		host.add_score(KILL_SCORE)
 		host.emit_feedback("kill")
 
@@ -251,10 +249,13 @@ func _fire() -> void:
 
 func _clear_enemies() -> void:
 	for enemy in _enemies:
-		var node: Polygon2D = enemy["node"]
-		if is_instance_valid(node):
-			node.queue_free()
+		_free_enemy_node(enemy)
 	_enemies.clear()
+
+func _free_enemy_node(enemy: Dictionary) -> void:
+	var node: Polygon2D = enemy["node"]
+	if is_instance_valid(node):
+		node.queue_free()
 
 func _update_tracer(delta: float) -> void:
 	if _tracer_timer > 0.0:
